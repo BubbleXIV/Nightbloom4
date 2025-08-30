@@ -1,0 +1,361 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Site Settings - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="admin-title">
+            <i class="fas fa-cog me-2"></i>Site Settings
+        </h1>
+        <p class="text-muted">Configure global site settings and preferences</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form method="POST" action="{{ url_for('admin.settings') }}" enctype="multipart/form-data">
+            <!-- Site Information -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-info-circle me-2"></i>Site Information</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="site_name" class="form-label">Site Name</label>
+                            <input type="text" class="form-control" id="site_name" name="site_name" 
+                                   value="{{ settings.site_name if settings else 'NightshadesBloom' }}" required>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="site_description" class="form-label">Site Description</label>
+                            <textarea class="form-control" id="site_description" name="site_description" rows="3">{{ settings.site_description if settings else '' }}</textarea>
+                            <small class="text-muted">Brief description of your site for SEO and social media</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branding -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-palette me-2"></i>Branding</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="logo" class="form-label">Site Logo</label>
+                            <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                            <small class="text-muted">Recommended size: 300x100px</small>
+                            {% if settings and settings.logo_url %}
+                                <div class="mt-2">
+                                    <img src="{{ settings.logo_url }}" alt="Current Logo" class="img-thumbnail" style="max-height: 60px;">
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="favicon" class="form-label">Favicon</label>
+                            <input type="file" class="form-control" id="favicon" name="favicon" accept="image/*">
+                            <small class="text-muted">Recommended size: 32x32px</small>
+                            {% if settings and settings.favicon_url %}
+                                <div class="mt-2">
+                                    <img src="{{ settings.favicon_url }}" alt="Current Favicon" class="img-thumbnail" style="max-height: 32px;">
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEO Settings -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-search me-2"></i>SEO Settings</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label for="meta_keywords" class="form-label">Meta Keywords</label>
+                            <input type="text" class="form-control" id="meta_keywords" name="meta_keywords" 
+                                   placeholder="mystical, fantasy, roleplay, nightshades">
+                            <small class="text-muted">Comma-separated keywords for search engines</small>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="og_image" class="form-label">Social Media Image</label>
+                            <input type="file" class="form-control" id="og_image" name="og_image" accept="image/*">
+                            <small class="text-muted">Image shown when your site is shared on social media (1200x630px recommended)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-address-book me-2"></i>Contact Information</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_email" class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" id="contact_email" name="contact_email" 
+                                   placeholder="hello@nightshadesbloom.com">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_phone" class="form-label">Contact Phone</label>
+                            <input type="tel" class="form-control" id="contact_phone" name="contact_phone" 
+                                   placeholder="(555) MYSTICAL">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="3" 
+                                      placeholder="123 Mystical Lane, Enchanted District, Realm of Dreams"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operating Hours -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-clock me-2"></i>Operating Hours</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="hours_weekday" class="form-label">Weekdays (Mon-Thu)</label>
+                            <input type="text" class="form-control" id="hours_weekday" name="hours_weekday" 
+                                   placeholder="5:00 PM - 11:00 PM">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="hours_weekend" class="form-label">Weekend (Fri-Sat)</label>
+                            <input type="text" class="form-control" id="hours_weekend" name="hours_weekend" 
+                                   placeholder="5:00 PM - 1:00 AM">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="hours_sunday" class="form-label">Sunday</label>
+                            <input type="text" class="form-control" id="hours_sunday" name="hours_sunday" 
+                                   placeholder="4:00 PM - 10:00 PM">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-share-alt me-2"></i>Social Media Links</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="facebook_url" class="form-label">Facebook</label>
+                            <input type="url" class="form-control" id="facebook_url" name="facebook_url" 
+                                   placeholder="https://facebook.com/nightshadesbloom">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="twitter_url" class="form-label">Twitter</label>
+                            <input type="url" class="form-control" id="twitter_url" name="twitter_url" 
+                                   placeholder="https://twitter.com/nightshadesbloom">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="instagram_url" class="form-label">Instagram</label>
+                            <input type="url" class="form-control" id="instagram_url" name="instagram_url" 
+                                   placeholder="https://instagram.com/nightshadesbloom">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="discord_url" class="form-label">Discord</label>
+                            <input type="url" class="form-control" id="discord_url" name="discord_url" 
+                                   placeholder="https://discord.gg/nightshadesbloom">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-chart-line me-2"></i>Analytics & Tracking</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="google_analytics" class="form-label">Google Analytics ID</label>
+                            <input type="text" class="form-control" id="google_analytics" name="google_analytics" 
+                                   placeholder="GA-XXXXXXXXX-X">
+                            <small class="text-muted">Google Analytics tracking ID</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gtag_manager" class="form-label">Google Tag Manager ID</label>
+                            <input type="text" class="form-control" id="gtag_manager" name="gtag_manager" 
+                                   placeholder="GTM-XXXXXXX">
+                            <small class="text-muted">Google Tag Manager container ID</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Save Settings
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Tips -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5><i class="fas fa-lightbulb me-2"></i>Configuration Tips</h5>
+            </div>
+            <div class="admin-card-body">
+                <div class="tip-item">
+                    <h6><i class="fas fa-image me-1"></i>Logo Guidelines</h6>
+                    <p>Use a transparent PNG for best results. Keep it simple and readable at small sizes.</p>
+                </div>
+                
+                <div class="tip-item">
+                    <h6><i class="fas fa-search me-1"></i>SEO Optimization</h6>
+                    <p>Keep your site description under 160 characters for optimal search engine display.</p>
+                </div>
+                
+                <div class="tip-item">
+                    <h6><i class="fas fa-share me-1"></i>Social Media</h6>
+                    <p>Add social media links to increase engagement and build your community.</p>
+                </div>
+                
+                <div class="tip-item">
+                    <h6><i class="fas fa-chart-bar me-1"></i>Analytics</h6>
+                    <p>Enable Google Analytics to track visitor behavior and improve your site.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="admin-card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin.theme') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-palette me-2"></i>Customize Theme
+                    </a>
+                    <a href="{{ url_for('admin.pages') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-file-alt me-2"></i>Manage Pages
+                    </a>
+                    <a href="{{ url_for('admin.images') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-images me-2"></i>Media Library
+                    </a>
+                    <a href="{{ url_for('main.index') }}" target="_blank" class="btn btn-outline-success">
+                        <i class="fas fa-external-link-alt me-2"></i>View Site
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.tip-item {
+    margin-bottom: 1.5rem;
+}
+
+.tip-item:last-child {
+    margin-bottom: 0;
+}
+
+.tip-item h6 {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.tip-item p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.tip-item i {
+    color: var(--primary-color);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Preview uploaded images
+    const imageInputs = ['logo', 'favicon', 'og_image'];
+    
+    imageInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // Create or update preview
+                        let preview = input.parentNode.querySelector('.image-preview');
+                        if (!preview) {
+                            preview = document.createElement('div');
+                            preview.className = 'image-preview mt-2';
+                            input.parentNode.appendChild(preview);
+                        }
+                        
+                        const maxHeight = inputId === 'favicon' ? '32px' : '60px';
+                        preview.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview" class="img-thumbnail" style="max-height: ${maxHeight};">
+                            <small class="text-muted d-block">Preview: ${file.name}</small>
+                        `;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+    
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const siteName = document.getElementById('site_name').value.trim();
+        
+        if (!siteName) {
+            e.preventDefault();
+            alert('Site name is required.');
+            document.getElementById('site_name').focus();
+            return;
+        }
+        
+        // Validate URLs if provided
+        const urlInputs = ['facebook_url', 'twitter_url', 'instagram_url', 'discord_url'];
+        for (const inputId of urlInputs) {
+            const input = document.getElementById(inputId);
+            if (input.value.trim() && !isValidUrl(input.value.trim())) {
+                e.preventDefault();
+                alert(`Please enter a valid URL for ${input.labels[0].textContent}`);
+                input.focus();
+                return;
+            }
+        }
+    });
+    
+    function isValidUrl(string) {
+        try {
+            new URL(string);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+});
+</script>
+{% endblock %}

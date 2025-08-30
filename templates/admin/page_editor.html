@@ -1,0 +1,278 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Edit' if page else 'Create' }} Page - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="admin-title">
+            <i class="fas fa-{{ 'edit' if page else 'plus' }} me-2"></i>{{ 'Edit' if page else 'Create' }} Page
+        </h1>
+        <p class="text-muted">{{ 'Modify the content and settings for this page' if page else 'Create a new page for your mystical realm' }}</p>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('admin.page_editor', page_id=page.id if page else None) }}" id="pageForm">
+    {{ form.hidden_tag() }}
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Page Settings -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-cog me-2"></i>Page Settings</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control", id="pageTitle") }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.title.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.slug.label(class="form-label") }}
+                            <div class="input-group">
+                                <span class="input-group-text">/</span>
+                                {{ form.slug(class="form-control", id="pageSlug") }}
+                            </div>
+                            {% if form.slug.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.slug.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 mb-3">
+                            {{ form.meta_description.label(class="form-label") }}
+                            {{ form.meta_description(class="form-control") }}
+                            <small class="text-muted">SEO description that appears in search results</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Page Builder -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-magic me-2"></i>Page Builder</h5>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="builderMode" data-mode="builder">
+                                <i class="fas fa-magic me-1"></i>Builder
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="codeMode" data-mode="code">
+                                <i class="fas fa-code me-1"></i>HTML
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-card-body">
+                    <!-- Page Builder Interface -->
+                    <div id="pageBuilder" class="page-builder">
+                        <div class="builder-toolbar">
+                            <div class="component-buttons">
+                                <button type="button" class="btn btn-sm btn-outline-primary add-component" data-type="heading">
+                                    <i class="fas fa-heading"></i> Heading
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary add-component" data-type="text">
+                                    <i class="fas fa-paragraph"></i> Text
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary add-component" data-type="image">
+                                    <i class="fas fa-image"></i> Image
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary add-component" data-type="button">
+                                    <i class="fas fa-mouse-pointer"></i> Button
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary add-component" data-type="columns">
+                                    <i class="fas fa-columns"></i> Columns
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary add-component" data-type="divider">
+                                    <i class="fas fa-minus"></i> Divider
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="builder-canvas" id="builderCanvas">
+                            <div class="canvas-placeholder">
+                                <i class="fas fa-magic fa-3x mb-3"></i>
+                                <h5>Start Building Your Page</h5>
+                                <p class="text-muted">Add components using the buttons above</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- HTML Editor -->
+                    <div id="htmlEditor" style="display: none;">
+                        {{ form.content.label(class="form-label") }}
+                        {{ form.content(class="form-control code-input", rows="20") }}
+                    </div>
+                    
+                    <!-- Hidden field for components -->
+                    {{ form.components() }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Page Options -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-sliders-h me-2"></i>Page Options</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            {{ form.is_published(class="form-check-input") }}
+                            {{ form.is_published.label(class="form-check-label") }}
+                        </div>
+                        <small class="text-muted">Published pages are visible to visitors</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            {{ form.show_in_nav(class="form-check-input") }}
+                            {{ form.show_in_nav.label(class="form-check-label") }}
+                        </div>
+                        <small class="text-muted">Display this page in the navigation menu</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.nav_order.label(class="form-label") }}
+                        {{ form.nav_order(class="form-control") }}
+                        <small class="text-muted">Order in navigation (lower numbers appear first)</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Preview -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-eye me-2"></i>Preview</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="preview-container">
+                        <div id="pagePreview" class="page-preview">
+                            <p class="text-muted text-center">Preview will appear here</p>
+                        </div>
+                    </div>
+                    {% if page and page.is_published %}
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('main.page', slug=page.slug) }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-external-link-alt me-1"></i>View Live Page
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-tools me-2"></i>Actions</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>{{ 'Update' if page else 'Create' }} Page
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="previewPage">
+                            <i class="fas fa-eye me-2"></i>Preview Changes
+                        </button>
+                        <a href="{{ url_for('admin.pages') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Pages
+                        </a>
+                        {% if page %}
+                            <button type="button" class="btn btn-outline-danger" id="deletePage" data-page-id="{{ page.id }}">
+                                <i class="fas fa-trash me-2"></i>Delete Page
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Component Editor Modal -->
+<div class="modal fade" id="componentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="componentModalTitle">Edit Component</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="componentModalBody">
+                <!-- Component editing form will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveComponent">Save Component</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Media Library Modal -->
+<div class="modal fade" id="mediaModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Media Library</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="mediaLibrary">
+                    <!-- Media library will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="selectMedia">Select Image</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/page-builder.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize page builder
+    const pageBuilder = new PageBuilder();
+    
+    // Auto-generate slug from title
+    const titleInput = document.getElementById('pageTitle');
+    const slugInput = document.getElementById('pageSlug');
+    
+    titleInput.addEventListener('input', function() {
+        if (!slugInput.value || slugInput.dataset.autoGenerated !== 'false') {
+            const slug = this.value.toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            slugInput.value = slug;
+            slugInput.dataset.autoGenerated = 'true';
+        }
+    });
+    
+    slugInput.addEventListener('input', function() {
+        this.dataset.autoGenerated = 'false';
+    });
+    
+    // Load existing page data if editing
+    {% if page and page.components %}
+        try {
+            const components = {{ page.components | safe }};
+            if (components) {
+                pageBuilder.loadComponents(components);
+            }
+        } catch (e) {
+            console.error('Error loading page components:', e);
+        }
+    {% endif %}
+});
+</script>
+{% endblock %}

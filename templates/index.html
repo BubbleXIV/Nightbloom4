@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}{{ settings.site_name if settings else 'NightshadesBloom' }} - Home{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <h1 class="hero-title">Welcome to {{ settings.site_name if settings else 'NightshadesBloom' }}</h1>
+        <p class="hero-subtitle">{{ settings.site_description if settings else 'Where mystical dreams bloom into reality' }}</p>
+        <div class="mt-4">
+            <a href="{{ url_for('main.menu') }}" class="btn btn-accent btn-lg me-3">
+                <i class="fas fa-utensils me-2"></i>Explore Menu
+            </a>
+            <a href="{{ url_for('main.about') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-magic me-2"></i>Learn More
+            </a>
+        </div>
+    </div>
+
+    <!-- Page Content -->
+    {% if page %}
+        <div class="content-container">
+            {% if page.components %}
+                <!-- Dynamic Components -->
+                <div id="dynamicContent">
+                    {% set components = page.components | tojson %}
+                    {% if components and components != 'null' %}
+                        {% set component_list = components | list %}
+                        {% for component in component_list %}
+                            {% if component.type == 'heading' %}
+                                <div class="text-{{ component.content.alignment or 'left' }} mb-4">
+                                    <h2 class="gradient-text">{{ component.content.text }}</h2>
+                                </div>
+                            {% elif component.type == 'text' %}
+                                <div class="text-{{ component.content.alignment or 'left' }} mb-4">
+                                    {{ component.content.text | safe }}
+                                </div>
+                            {% elif component.type == 'image' %}
+                                <div class="text-center mb-4">
+                                    <img src="{{ component.content.src }}"
+                                         alt="{{ component.content.alt }}"
+                                         class="img-fluid rounded shadow">
+                                    {% if component.content.caption %}
+                                        <p class="mt-2 text-muted"><small>{{ component.content.caption }}</small></p>
+                                    {% endif %}
+                                </div>
+                            {% elif component.type == 'button' %}
+                                <div class="text-center mb-4">
+                                    <a href="{{ component.content.href }}" class="btn btn-primary btn-lg">
+                                        {{ component.content.text }}
+                                    </a>
+                                </div>
+                            {% elif component.type == 'columns' %}
+                                <div class="row mb-4">
+                                    {% for column in component.content.columns %}
+                                        <div class="col-md-6">
+                                            {{ column | safe }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% elif component.type == 'divider' %}
+                                <hr class="my-5" style="border-color: var(--accent-color); height: 2px;">
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if page.content %}
+                <!-- Static Content -->
+                <div class="page-content">
+                    {{ page.content | safe }}
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <!-- Default Content -->
+        <div class="content-container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h2 class="gradient-text mb-4">Welcome to Our Mystical Realm</h2>
+                    <p class="lead">Step into a world where fantasy meets reality, where every moment is touched by magic and wonder. NightshadesBloom is more than just a place—it's an experience that transcends the ordinary.</p>
+                    
+                    <p>Our enchanted establishment offers a unique blend of mystical ambiance and exceptional service. Whether you're seeking a magical dining experience, looking to meet fellow adventurers, or simply want to escape into a world of wonder, you'll find your home here among the nightshades that bloom eternal.</p>
+                    
+                    <div class="row mt-5">
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-magic fa-3x text-primary mb-3"></i>
+                                    <h4>Magical Atmosphere</h4>
+                                    <p>Immerse yourself in an environment where every detail is crafted to transport you to another realm.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                                    <h4>Welcoming Community</h4>
+                                    <p>Join a community of like-minded individuals who share your passion for the extraordinary.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-star me-2"></i>Featured</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title">Enchanted Evening Events</h6>
+                            <p class="card-text">Join us for special themed evenings where the magic comes alive. Experience live performances, interactive storytelling, and magical demonstrations.</p>
+                            <a href="{{ url_for('main.contact') }}" class="btn btn-accent">Learn More</a>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-clock me-2"></i>Operating Hours</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li><strong>Monday - Thursday:</strong> 5:00 PM - 11:00 PM</li>
+                                <li><strong>Friday - Saturday:</strong> 5:00 PM - 1:00 AM</li>
+                                <li><strong>Sunday:</strong> 4:00 PM - 10:00 PM</li>
+                            </ul>
+                            <small class="text-muted">*Hours may vary during special events</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Initialize animations for dynamic content
+document.addEventListener('DOMContentLoaded', function() {
+    const dynamicContent = document.getElementById('dynamicContent');
+    if (dynamicContent) {
+        const elements = dynamicContent.querySelectorAll('div, h2, p, img');
+        elements.forEach((el, index) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease';
+            
+            setTimeout(() => {
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    }
+});
+</script>
+{% endblock %}

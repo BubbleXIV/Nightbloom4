@@ -1,0 +1,447 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Admin Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="admin-title">
+                    <i class="fas fa-user-shield me-2"></i>Admin Management
+                </h1>
+                <p class="text-muted">Manage administrator accounts and permissions</p>
+            </div>
+            {% if current_user.role == 'super_admin' %}
+                <a href="{{ url_for('admin.edit_admin') }}" class="btn btn-primary">
+                    <i class="fas fa-user-plus me-2"></i>Add New Admin
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if form and admin_user is defined %}
+<!-- Edit Admin Form -->
+<div class="row">
+    <div class="col-lg-8">
+        <form method="POST" action="{{ url_for('admin.edit_admin', admin_id=admin_user.id if admin_user else None) }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-{{ 'edit' if admin_user else 'user-plus' }} me-2"></i>{{ 'Edit' if admin_user else 'Add' }} Administrator</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.username.label(class="form-label") }}
+                            {{ form.username(class="form-control") }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control") }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            {% if admin_user %}
+                                <small class="text-muted">(Leave blank to keep current password)</small>
+                            {% endif %}
+                            <div class="input-group">
+                                {{ form.password(class="form-control", id="passwordField") }}
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.role.label(class="form-label") }}
+                            {{ form.role(class="form-select") }}
+                            <small class="text-muted">Super Admins can manage other administrators</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                {{ form.is_active(class="form-check-input") }}
+                                {{ form.is_active.label(class="form-check-label") }}
+                            </div>
+                            <small class="text-muted">Inactive admins cannot log in</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('admin.admins') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Admins
+                </a>
+                <div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>{{ 'Update' if admin_user else 'Create' }} Admin
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Admin Info -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>Admin Roles</h5>
+            </div>
+            <div class="admin-card-body">
+                <div class="role-info">
+                    <h6><i class="fas fa-user me-1"></i>Admin</h6>
+                    <ul class="role-permissions">
+                        <li>Manage pages and content</li>
+                        <li>Manage menu items</li>
+                        <li>Manage staff members</li>
+                        <li>Upload and manage media</li>
+                        <li>Customize theme settings</li>
+                    </ul>
+                </div>
+                
+                <div class="role-info">
+                    <h6><i class="fas fa-crown me-1"></i>Super Admin</h6>
+                    <ul class="role-permissions">
+                        <li>All admin permissions</li>
+                        <li>Manage administrator accounts</li>
+                        <li>Full system access</li>
+                        <li>Site configuration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        {% if admin_user %}
+        <!-- Admin Stats -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5><i class="fas fa-chart-line me-2"></i>Admin Statistics</h5>
+            </div>
+            <div class="admin-card-body">
+                <div class="stat-item">
+                    <strong>Created:</strong>
+                    <span>{{ admin_user.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+                <div class="stat-item">
+                    <strong>Last Login:</strong>
+                    <span>
+                        {% if admin_user.last_login %}
+                            {{ admin_user.last_login.strftime('%b %d, %Y at %I:%M %p') }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="stat-item">
+                    <strong>Pages Created:</strong>
+                    <span>{{ admin_user.pages | length }}</span>
+                </div>
+                <div class="stat-item">
+                    <strong>Uploads:</strong>
+                    <span>{{ admin_user.uploads | length }}</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% else %}
+<!-- Admins List -->
+<div class="row">
+    <div class="col-12">
+        {% if admin_users %}
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-users me-2"></i>All Administrators</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Last Login</th>
+                                    <th width="120">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admin in admin_users %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="admin-avatar me-2">
+                                                    <i class="fas fa-user-circle fa-lg"></i>
+                                                </div>
+                                                <div>
+                                                    <strong>{{ admin.username }}</strong>
+                                                    {% if admin.id == current_user.id %}
+                                                        <span class="badge bg-primary ms-1">You</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ admin.email }}</td>
+                                        <td>
+                                            {% if admin.role == 'super_admin' %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-crown me-1"></i>Super Admin
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-user me-1"></i>Admin
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if admin.is_active %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small>{{ admin.created_at.strftime('%b %d, %Y') }}</small>
+                                        </td>
+                                        <td>
+                                            <small>
+                                                {% if admin.last_login %}
+                                                    {{ admin.last_login.strftime('%b %d') }}
+                                                {% else %}
+                                                    Never
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            {% if current_user.role == 'super_admin' %}
+                                                <div class="btn-group">
+                                                    <a href="{{ url_for('admin.edit_admin', admin_id=admin.id) }}" 
+                                                       class="btn btn-sm btn-outline-primary" 
+                                                       title="Edit Admin">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    {% if admin.id != current_user.id %}
+                                                        <button type="button" 
+                                                                class="btn btn-sm btn-outline-danger delete-admin-btn" 
+                                                                data-admin-id="{{ admin.id }}"
+                                                                data-admin-username="{{ admin.username }}"
+                                                                title="Delete Admin">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">No access</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="admin-card">
+                <div class="admin-card-body text-center py-5">
+                    <i class="fas fa-user-shield fa-3x text-muted mb-3"></i>
+                    <h4>No Administrators</h4>
+                    <p class="text-muted">Add administrators to help manage your mystical realm.</p>
+                    {% if current_user.role == 'super_admin' %}
+                        <a href="{{ url_for('admin.edit_admin') }}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add Your First Admin
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteAdminModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Administrator</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the administrator "<span id="deleteAdminUsername"></span>"?</p>
+                <p class="text-danger"><strong><i class="fas fa-exclamation-triangle me-1"></i>Warning:</strong> This action cannot be undone and will permanently remove their access to the admin panel.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteAdminForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete Administrator
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password visibility toggle
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('passwordField');
+    
+    if (togglePassword && passwordField) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            if (type === 'password') {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            } else {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
+        });
+    }
+    
+    // Handle admin deletion
+    const deleteButtons = document.querySelectorAll('.delete-admin-btn');
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteAdminModal'));
+    const deleteForm = document.getElementById('deleteAdminForm');
+    const deleteUsername = document.getElementById('deleteAdminUsername');
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const adminId = this.dataset.adminId;
+            const adminUsername = this.dataset.adminUsername;
+            
+            deleteUsername.textContent = adminUsername;
+            deleteForm.action = `{{ url_for('admin.delete_admin', admin_id=0) }}`.replace('0', adminId);
+            
+            deleteModal.show();
+        });
+    });
+    
+    // Password strength indicator (for new admins)
+    const passwordInput = document.getElementById('passwordField');
+    if (passwordInput && !{{ 'true' if admin_user else 'false' }}) {
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strength = calculatePasswordStrength(password);
+            showPasswordStrength(strength);
+        });
+    }
+    
+    function calculatePasswordStrength(password) {
+        let score = 0;
+        if (password.length >= 8) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[A-Z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+        
+        return score;
+    }
+    
+    function showPasswordStrength(strength) {
+        const labels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+        const colors = ['danger', 'warning', 'info', 'primary', 'success'];
+        
+        let strengthIndicator = document.getElementById('passwordStrength');
+        if (!strengthIndicator) {
+            strengthIndicator = document.createElement('div');
+            strengthIndicator.id = 'passwordStrength';
+            strengthIndicator.className = 'mt-2';
+            passwordInput.parentNode.appendChild(strengthIndicator);
+        }
+        
+        const label = labels[strength - 1] || 'Very Weak';
+        const color = colors[strength - 1] || 'danger';
+        
+        strengthIndicator.innerHTML = `
+            <div class="progress" style="height: 4px;">
+                <div class="progress-bar bg-${color}" style="width: ${(strength / 5) * 100}%"></div>
+            </div>
+            <small class="text-${color}">${label}</small>
+        `;
+    }
+});
+</script>
+
+<style>
+.admin-avatar {
+    color: var(--primary-color);
+}
+
+.role-info {
+    margin-bottom: 1.5rem;
+}
+
+.role-info h6 {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.role-permissions {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+.role-permissions li {
+    padding: 0.25rem 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.role-permissions li:before {
+    content: '•';
+    color: var(--primary-color);
+    margin-right: 0.5rem;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-item strong {
+    color: var(--text-primary);
+}
+
+.stat-item span {
+    color: var(--text-muted);
+}
+</style>
+{% endblock %}

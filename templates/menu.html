@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}{{ settings.site_name if settings else 'NightshadesBloom' }} - Menu{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content-container">
+        <h1 class="gradient-text text-center mb-5">Our Mystical Menu</h1>
+        
+        {% if categories %}
+            <!-- Category Navigation -->
+            <div class="menu-categories mb-5">
+                <div class="text-center">
+                    <button class="btn btn-outline-primary me-2 mb-2 category-btn active" data-category="all">
+                        <i class="fas fa-magic me-1"></i>All Items
+                    </button>
+                    {% for category in categories %}
+                        <button class="btn btn-outline-primary me-2 mb-2 category-btn" data-category="{{ category }}">
+                            <i class="fas fa-star me-1"></i>{{ category.title() }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Menu Items -->
+        <div class="menu-items">
+            {% if menu_items %}
+                <div class="row" id="menuItemsContainer">
+                    {% for item in menu_items %}
+                        <div class="col-lg-6 mb-4 menu-item" data-category="{{ item.category or 'uncategorized' }}">
+                            <div class="card menu-card h-100">
+                                {% if item.image_url %}
+                                    <img src="{{ item.image_url }}" class="card-img-top menu-item-image" alt="{{ item.name }}">
+                                {% endif %}
+                                
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title">{{ item.name }}</h5>
+                                        {% if item.price %}
+                                            <span class="badge bg-accent fs-6">${{ "%.2f"|format(item.price) }}</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    {% if item.is_special %}
+                                        <span class="badge bg-warning text-dark mb-2">
+                                            <i class="fas fa-star me-1"></i>Special
+                                        </span>
+                                    {% endif %}
+                                    
+                                    {% if item.description %}
+                                        <p class="card-text">{{ item.description }}</p>
+                                    {% endif %}
+                                    
+                                    {% if item.ingredients %}
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                <i class="fas fa-leaf me-1"></i>{{ item.ingredients }}
+                                            </small>
+                                        </p>
+                                    {% endif %}
+                                    
+                                    {% if item.dietary_info %}
+                                        <div class="dietary-info">
+                                            {% set dietary_items = item.dietary_info.split(',') %}
+                                            {% for dietary in dietary_items %}
+                                                <span class="badge bg-secondary me-1">{{ dietary.strip() }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                    <h3>No menu items available</h3>
+                    <p class="text-muted">Our mystical chefs are preparing something magical. Please check back soon!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Category filtering
+    const categoryBtns = document.querySelectorAll('.category-btn');
+    const menuItems = document.querySelectorAll('.menu-item');
+    
+    categoryBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const category = this.dataset.category;
+            
+            // Update active button
+            categoryBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter menu items
+            menuItems.forEach(item => {
+                const itemCategory = item.dataset.category;
+                if (category === 'all' || itemCategory === category) {
+                    item.style.display = 'block';
+                    item.style.animation = 'fadeIn 0.5s ease';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Add hover effects to menu cards
+    const menuCards = document.querySelectorAll('.menu-card');
+    menuCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 10px 30px rgba(255, 215, 0, 0.2)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+});
+</script>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.menu-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.menu-item-image {
+    height: 200px;
+    object-fit: cover;
+}
+
+.category-btn {
+    transition: all 0.3s ease;
+}
+
+.category-btn.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--background-color);
+}
+
+.badge.bg-accent {
+    background-color: var(--accent-color) !important;
+    color: var(--background-color);
+}
+</style>
+{% endblock %}

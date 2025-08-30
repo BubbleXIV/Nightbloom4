@@ -1,0 +1,593 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Media Library - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="admin-title">
+                    <i class="fas fa-images me-2"></i>Media Library
+                </h1>
+                <p class="text-muted">Manage your uploaded images and media files</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <i class="fas fa-upload me-2"></i>Upload Images
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Stats -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-info">
+                <i class="fas fa-images"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ uploads | length }}</h3>
+                <p>Total Images</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-success">
+                <i class="fas fa-hdd"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ "%.1f"|format(uploads | sum(attribute='file_size') / 1024 / 1024) }} MB</h3>
+                <p>Storage Used</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ uploads | selectattr('uploaded_at') | list | length }}</h3>
+                <p>Recent Uploads</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Media Grid -->
+{% if uploads %}
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-folder me-2"></i>All Media</h5>
+                <div class="media-controls">
+                    <div class="btn-group me-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary active" data-view="grid">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-view="list">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                    <div class="input-group" style="width: 250px;">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control form-control-sm" id="mediaSearch" placeholder="Search images...">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="admin-card-body">
+            <!-- Grid View -->
+            <div id="gridView" class="media-grid">
+                <div class="row" id="mediaContainer">
+                    {% for upload in uploads %}
+                        <div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-3 media-item" data-filename="{{ upload.original_filename.lower() }}">
+                            <div class="media-card">
+                                <div class="media-image">
+                                    <img src="{{ upload.file_url }}" alt="{{ upload.original_filename }}" loading="lazy">
+                                    <div class="media-overlay">
+                                        <div class="media-actions">
+                                            <button type="button" class="btn btn-sm btn-light" onclick="copyImageUrl('{{ upload.file_url }}')" title="Copy URL">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-light" onclick="viewImage('{{ upload.file_url }}', '{{ upload.original_filename }}')" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteImage({{ upload.id }}, '{{ upload.original_filename }}')" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="media-info">
+                                    <div class="media-filename" title="{{ upload.original_filename }}">
+                                        {{ upload.original_filename[:20] }}{% if upload.original_filename|length > 20 %}...{% endif %}
+                                    </div>
+                                    <div class="media-meta">
+                                        <small class="text-muted">
+                                            {{ "%.1f"|format(upload.file_size / 1024) }} KB
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- List View -->
+            <div id="listView" class="media-list" style="display: none;">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="80">Preview</th>
+                                <th>Filename</th>
+                                <th>Size</th>
+                                <th>Uploaded</th>
+                                <th>Uploaded By</th>
+                                <th width="120">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for upload in uploads %}
+                                <tr class="media-row" data-filename="{{ upload.original_filename.lower() }}">
+                                    <td>
+                                        <img src="{{ upload.file_url }}" alt="{{ upload.original_filename }}" class="table-thumbnail">
+                                    </td>
+                                    <td>
+                                        <strong>{{ upload.original_filename }}</strong>
+                                        {% if upload.alt_text %}
+                                            <br><small class="text-muted">{{ upload.alt_text }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ "%.1f"|format(upload.file_size / 1024) }} KB</td>
+                                    <td>
+                                        <small>{{ upload.uploaded_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                                    </td>
+                                    <td>{{ upload.uploader.username if upload.uploader else 'Unknown' }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="copyImageUrl('{{ upload.file_url }}')" title="Copy URL">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-info" onclick="viewImage('{{ upload.file_url }}', '{{ upload.original_filename }}')" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteImage({{ upload.id }}, '{{ upload.original_filename }}')" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="admin-card">
+        <div class="admin-card-body text-center py-5">
+            <i class="fas fa-images fa-3x text-muted mb-3"></i>
+            <h4>No Images Uploaded</h4>
+            <p class="text-muted">Upload your first images to start building your media library.</p>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <i class="fas fa-upload me-2"></i>Upload Your First Images
+            </button>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Images</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="uploadArea" class="upload-area">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                        <h5>Drag & Drop Images Here</h5>
+                        <p class="text-muted">or click to select files</p>
+                        <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+                        <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-plus me-2"></i>Select Images
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="uploadProgress" style="display: none;">
+                    <h6>Uploading Images</h6>
+                    <div class="progress mb-3">
+                        <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <div id="uploadStatus"></div>
+                </div>
+                
+                <div id="uploadResults" style="display: none;">
+                    <h6>Upload Results</h6>
+                    <div id="resultsList"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image View Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalTitle">Image Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="imageModalImg" src="" alt="" class="img-fluid">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="copyUrlBtn">
+                    <i class="fas fa-copy me-2"></i>Copy URL
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete "<span id="deleteImageName"></span>"?</p>
+                <p class="text-danger"><small><i class="fas fa-exclamation-triangle me-1"></i>This action cannot be undone and may break any pages using this image.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">
+                    <i class="fas fa-trash me-2"></i>Delete Image
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // View toggles
+    const viewButtons = document.querySelectorAll('[data-view]');
+    const gridView = document.getElementById('gridView');
+    const listView = document.getElementById('listView');
+    
+    viewButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const view = this.dataset.view;
+            
+            viewButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            if (view === 'grid') {
+                gridView.style.display = 'block';
+                listView.style.display = 'none';
+            } else {
+                gridView.style.display = 'none';
+                listView.style.display = 'block';
+            }
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('mediaSearch');
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const mediaItems = document.querySelectorAll('.media-item');
+        const mediaRows = document.querySelectorAll('.media-row');
+        
+        mediaItems.forEach(item => {
+            const filename = item.dataset.filename;
+            item.style.display = filename.includes(searchTerm) ? 'block' : 'none';
+        });
+        
+        mediaRows.forEach(row => {
+            const filename = row.dataset.filename;
+            row.style.display = filename.includes(searchTerm) ? '' : 'none';
+        });
+    });
+    
+    // File upload handling
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const uploadResults = document.getElementById('uploadResults');
+    
+    // Drag and drop
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('drag-over');
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        const files = e.dataTransfer.files;
+        handleFileUpload(files);
+    });
+    
+    // File input change
+    fileInput.addEventListener('change', function() {
+        handleFileUpload(this.files);
+    });
+    
+    function handleFileUpload(files) {
+        if (files.length === 0) return;
+        
+        const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+        if (validFiles.length === 0) {
+            alert('Please select only image files.');
+            return;
+        }
+        
+        uploadArea.style.display = 'none';
+        uploadProgress.style.display = 'block';
+        
+        uploadFiles(validFiles);
+    }
+    
+    async function uploadFiles(files) {
+        const results = [];
+        const progressBar = document.getElementById('progressBar');
+        const uploadStatus = document.getElementById('uploadStatus');
+        
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const formData = new FormData();
+            formData.append('image_file', file);
+            
+            uploadStatus.textContent = `Uploading ${file.name}...`;
+            
+            try {
+                const response = await fetch('{{ url_for("admin.upload_image") }}', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                results.push({ file: file.name, success: result.success, error: result.error });
+                
+                const progress = ((i + 1) / files.length) * 100;
+                progressBar.style.width = progress + '%';
+                
+            } catch (error) {
+                results.push({ file: file.name, success: false, error: 'Network error' });
+            }
+        }
+        
+        showUploadResults(results);
+    }
+    
+    function showUploadResults(results) {
+        uploadProgress.style.display = 'none';
+        uploadResults.style.display = 'block';
+        
+        const resultsList = document.getElementById('resultsList');
+        const successCount = results.filter(r => r.success).length;
+        
+        let html = `<div class="alert alert-${successCount === results.length ? 'success' : 'warning'}">
+            <strong>${successCount} of ${results.length} images uploaded successfully</strong>
+        </div>`;
+        
+        results.forEach(result => {
+            html += `<div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span>${result.file}</span>
+                ${result.success ? 
+                    '<span class="text-success"><i class="fas fa-check"></i> Success</span>' :
+                    `<span class="text-danger"><i class="fas fa-times"></i> ${result.error}</span>`
+                }
+            </div>`;
+        });
+        
+        resultsList.innerHTML = html;
+        
+        if (successCount > 0) {
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }
+    }
+});
+
+// Global functions
+function copyImageUrl(url) {
+    navigator.clipboard.writeText(url).then(() => {
+        // Show toast or notification
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.innerHTML = '<i class="fas fa-check me-2"></i>URL copied to clipboard!';
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    });
+}
+
+function viewImage(url, filename) {
+    const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+    document.getElementById('imageModalTitle').textContent = filename;
+    document.getElementById('imageModalImg').src = url;
+    
+    const copyBtn = document.getElementById('copyUrlBtn');
+    copyBtn.onclick = () => copyImageUrl(url);
+    
+    modal.show();
+}
+
+function deleteImage(imageId, filename) {
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    document.getElementById('deleteImageName').textContent = filename;
+    
+    document.getElementById('confirmDelete').onclick = async function() {
+        try {
+            const response = await fetch(`{{ url_for('admin.delete_image', upload_id=0) }}`.replace('0', imageId), {
+                method: 'POST'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                location.reload();
+            } else {
+                alert('Failed to delete image: ' + result.error);
+            }
+        } catch (error) {
+            alert('Error deleting image: ' + error.message);
+        }
+        
+        modal.hide();
+    };
+    
+    modal.show();
+}
+</script>
+
+<style>
+.media-grid .media-card {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: var(--card-bg);
+    height: 100%;
+}
+
+.media-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.media-image {
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+}
+
+.media-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.media-card:hover .media-image img {
+    transform: scale(1.05);
+}
+
+.media-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.media-card:hover .media-overlay {
+    opacity: 1;
+}
+
+.media-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.media-info {
+    padding: 0.75rem;
+}
+
+.media-filename {
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.media-meta {
+    margin-top: 0.25rem;
+}
+
+.table-thumbnail {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 10px;
+    padding: 3rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.upload-area:hover,
+.upload-area.drag-over {
+    border-color: var(--primary-color);
+    background: rgba(var(--primary-color-rgb), 0.05);
+}
+
+.upload-content i {
+    color: var(--text-muted);
+}
+
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--success-color);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+</style>
+{% endblock %}

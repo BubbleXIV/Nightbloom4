@@ -1,0 +1,230 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Theme Settings - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="admin-title">
+            <i class="fas fa-palette me-2"></i>Theme Settings
+        </h1>
+        <p class="text-muted">Customize the visual appearance of your mystical realm</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form method="POST" action="{{ url_for('admin.theme') }}" id="themeForm">
+            {{ form.hidden_tag() }}
+            
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-info-circle me-2"></i>Site Information</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.site_name.label(class="form-label") }}
+                            {{ form.site_name(class="form-control") }}
+                            {% if form.site_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.site_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            {{ form.site_description.label(class="form-label") }}
+                            {{ form.site_description(class="form-control", rows="3") }}
+                            {% if form.site_description.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.site_description.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-fill-drip me-2"></i>Color Scheme</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.primary_color.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.primary_color(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="primary_color"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.secondary_color.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.secondary_color(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="secondary_color"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.accent_color.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.accent_color(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="accent_color"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.text_color.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.text_color(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="text_color"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.background_color.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.background_color(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="background_color"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.link_color.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.link_color(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="link_color"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-gradient me-2"></i>Gradient Theme</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <div class="form-check form-switch">
+                                {{ form.gradient_enabled(class="form-check-input", id="gradientToggle") }}
+                                {{ form.gradient_enabled.label(class="form-check-label") }}
+                            </div>
+                            <small class="text-muted">Enable gradient backgrounds and effects across the site</small>
+                        </div>
+                        <div class="col-md-6 mb-3" id="gradientPrimary">
+                            {{ form.gradient_primary.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.gradient_primary(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="gradient_primary"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3" id="gradientSecondary">
+                            {{ form.gradient_secondary.label(class="form-label") }}
+                            <div class="color-input-group">
+                                {{ form.gradient_secondary(class="form-control color-input") }}
+                                <div class="color-picker-trigger" data-target="gradient_secondary"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gradient-preview" id="gradientPreview">
+                        <div class="gradient-sample"></div>
+                        <p class="text-center mt-2 mb-0">Gradient Preview</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5><i class="fas fa-code me-2"></i>Custom CSS</h5>
+                </div>
+                <div class="admin-card-body">
+                    {{ form.custom_css.label(class="form-label") }}
+                    {{ form.custom_css(class="form-control code-input", rows="8", placeholder="/* Add your custom CSS here */") }}
+                    <small class="text-muted">Advanced users can add custom CSS to further customize the appearance</small>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+                <div>
+                    <button type="button" class="btn btn-outline-primary me-2" id="previewBtn">
+                        <i class="fas fa-eye me-2"></i>Preview Changes
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5><i class="fas fa-lightbulb me-2"></i>Theme Tips</h5>
+            </div>
+            <div class="admin-card-body">
+                <div class="theme-tip">
+                    <h6><i class="fas fa-palette me-1"></i>Color Harmony</h6>
+                    <p>Choose colors that work well together. The accent color should stand out against your primary colors.</p>
+                </div>
+                
+                <div class="theme-tip">
+                    <h6><i class="fas fa-eye me-1"></i>Contrast</h6>
+                    <p>Ensure text colors have enough contrast against background colors for readability.</p>
+                </div>
+                
+                <div class="theme-tip">
+                    <h6><i class="fas fa-mobile-alt me-1"></i>Gradient Effects</h6>
+                    <p>Gradient themes create a modern, mystical appearance with smooth color transitions.</p>
+                </div>
+                
+                <div class="theme-tip">
+                    <h6><i class="fas fa-code me-1"></i>Custom CSS</h6>
+                    <p>Use custom CSS for advanced styling. Changes apply immediately after saving.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5><i class="fas fa-download me-2"></i>Color Presets</h5>
+            </div>
+            <div class="admin-card-body">
+                <div class="preset-colors">
+                    <button type="button" class="preset-btn" data-preset="mystical">
+                        <div class="preset-sample mystical-preset"></div>
+                        <span>Mystical</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="ocean">
+                        <div class="preset-sample ocean-preset"></div>
+                        <span>Ocean</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="forest">
+                        <div class="preset-sample forest-preset"></div>
+                        <span>Forest</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="sunset">
+                        <div class="preset-sample sunset-preset"></div>
+                        <span>Sunset</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize theme editor
+    if (typeof ThemeEditor !== 'undefined') {
+        new ThemeEditor();
+    }
+});
+</script>
+{% endblock %}

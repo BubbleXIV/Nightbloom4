@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ settings.site_name if settings else 'NightshadesBloom' }} - About{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content-container">
+        <h1 class="gradient-text text-center mb-5">About {{ settings.site_name if settings else 'NightshadesBloom' }}</h1>
+        
+        {% if page and page.content %}
+            <div class="page-content">
+                {{ page.content | safe }}
+            </div>
+        {% else %}
+            <!-- Default About Content -->
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="about-content">
+                        <h2 class="gradient-text mb-4">Our Story</h2>
+                        <p class="lead">In the heart of the mystical realm, where shadows dance with light and dreams take tangible form, NightshadesBloom was born from a vision of creating a sanctuary for those who seek the extraordinary.</p>
+                        
+                        <p>Founded by a collective of passionate dreamers and mystics, our establishment serves as a bridge between the mundane world and the realm of infinite possibilities. Here, every corner whispers ancient secrets, every meal is prepared with intention and magic, and every gathering becomes a celebration of the mysterious forces that bind us all.</p>
+                        
+                        <h3 class="gradient-text mt-5 mb-3">Our Mission</h3>
+                        <p>We believe that magic exists in the connections we forge, the stories we share, and the experiences we create together. Our mission is to provide a space where:</p>
+                        
+                        <ul class="mystical-list">
+                            <li><i class="fas fa-star me-2"></i>Imagination flourishes without boundaries</li>
+                            <li><i class="fas fa-star me-2"></i>Community bonds are forged through shared wonder</li>
+                            <li><i class="fas fa-star me-2"></i>Every guest feels the touch of magic in their experience</li>
+                            <li><i class="fas fa-star me-2"></i>Stories come alive through immersive environments</li>
+                            <li><i class="fas fa-star me-2"></i>The mystical arts are celebrated and preserved</li>
+                        </ul>
+                        
+                        <h3 class="gradient-text mt-5 mb-3">What Makes Us Special</h3>
+                        <div class="row mt-4">
+                            <div class="col-md-6 mb-4">
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-magic"></i>
+                                    </div>
+                                    <h5>Mystical Ambiance</h5>
+                                    <p>Every detail of our space is carefully crafted to transport you to another realm, from the ethereal lighting to the enchanted décor.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <h5>Community Focus</h5>
+                                    <p>We're more than a venue – we're a gathering place for kindred spirits who share a love for the fantastical and extraordinary.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-scroll"></i>
+                                    </div>
+                                    <h5>Immersive Experiences</h5>
+                                    <p>From themed events to interactive storytelling, every visit offers new adventures and magical encounters.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-heart"></i>
+                                    </div>
+                                    <h5>Passionate Service</h5>
+                                    <p>Our dedicated staff shares your love for the mystical, ensuring every interaction enhances your magical journey.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-5">
+                            <h3 class="gradient-text mb-3">Join Our Mystical Community</h3>
+                            <p class="lead">Whether you're a seasoned adventurer or new to the mystical arts, you'll find your place among the nightshades that bloom eternal.</p>
+                            <a href="{{ url_for('main.contact') }}" class="btn btn-accent btn-lg me-3">
+                                <i class="fas fa-envelope me-2"></i>Contact Us
+                            </a>
+                            <a href="{{ url_for('main.menu') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-utensils me-2"></i>Explore Our Offerings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.about-content {
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.mystical-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.mystical-list li {
+    padding: 0.5rem 0;
+    color: var(--text-color);
+}
+
+.mystical-list i {
+    color: var(--accent-color);
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+    height: 100%;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+    border-color: var(--accent-color);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+}
+
+.feature-card h5 {
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.feature-card p {
+    color: var(--text-color);
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}

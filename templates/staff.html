@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}{{ settings.site_name if settings else 'NightshadesBloom' }} - Staff{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content-container">
+        <h1 class="gradient-text text-center mb-5">Our Mystical Staff</h1>
+        
+        {% if staff_members %}
+            <div class="row">
+                {% for staff in staff_members %}
+                    <div class="col-lg-4 col-md-6 mb-5">
+                        <div class="staff-card">
+                            <div class="staff-image-container">
+                                {% if staff.image_url %}
+                                    <img src="{{ staff.image_url }}" class="staff-image" alt="{{ staff.name }}">
+                                {% else %}
+                                    <div class="staff-placeholder">
+                                        <i class="fas fa-user fa-3x"></i>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if staff.alt_image_url %}
+                                    <img src="{{ staff.alt_image_url }}" class="staff-image-alt" alt="{{ staff.alt_character_name or staff.name }}">
+                                {% endif %}
+                            </div>
+                            
+                            <div class="staff-info">
+                                <h4 class="staff-name">{{ staff.name }}</h4>
+                                
+                                {% if staff.character_name %}
+                                    <p class="staff-character">
+                                        <i class="fas fa-mask me-1"></i>{{ staff.character_name }}
+                                    </p>
+                                {% endif %}
+                                
+                                {% if staff.role %}
+                                    <p class="staff-role">{{ staff.role }}</p>
+                                {% endif %}
+                                
+                                <div class="staff-bio">
+                                    {% if staff.bio %}
+                                        <p class="bio-main">{{ staff.bio }}</p>
+                                    {% endif %}
+                                    
+                                    {% if staff.alt_bio %}
+                                        <p class="bio-alt" style="display: none;">{{ staff.alt_bio }}</p>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if staff.alt_character_name or staff.alt_bio %}
+                                    <button class="btn btn-sm btn-outline-accent toggle-alt" data-staff="{{ loop.index0 }}">
+                                        <i class="fas fa-exchange-alt me-1"></i>Transform
+                                    </button>
+                                {% endif %}
+                                
+                                {% if staff.social_links %}
+                                    {% set social = staff.social_links | tojson %}
+                                    {% if social and social != 'null' %}
+                                        <div class="social-links mt-3">
+                                            {% for link_name, link_url in social.items() %}
+                                                <a href="{{ link_url }}" target="_blank" class="social-link me-2">
+                                                    <i class="fab fa-{{ link_name }} fa-lg"></i>
+                                                </a>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                <h3>No staff members listed</h3>
+                <p class="text-muted">Our mystical team is assembling. Please check back soon to meet our wonderful staff!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle staff transformation toggle
+    const toggleBtns = document.querySelectorAll('.toggle-alt');
+    
+    toggleBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const staffIndex = this.dataset.staff;
+            const staffCard = this.closest('.staff-card');
+            const mainImage = staffCard.querySelector('.staff-image');
+            const altImage = staffCard.querySelector('.staff-image-alt');
+            const mainBio = staffCard.querySelector('.bio-main');
+            const altBio = staffCard.querySelector('.bio-alt');
+            const characterName = staffCard.querySelector('.staff-character');
+            
+            // Toggle images
+            if (mainImage && altImage) {
+                if (mainImage.style.display === 'none') {
+                    mainImage.style.display = 'block';
+                    altImage.style.display = 'none';
+                    this.innerHTML = '<i class="fas fa-exchange-alt me-1"></i>Transform';
+                } else {
+                    mainImage.style.display = 'none';
+                    altImage.style.display = 'block';
+                    this.innerHTML = '<i class="fas fa-undo me-1"></i>Revert';
+                }
+            }
+            
+            // Toggle bio text
+            if (mainBio && altBio) {
+                if (mainBio.style.display === 'none') {
+                    mainBio.style.display = 'block';
+                    altBio.style.display = 'none';
+                } else {
+                    mainBio.style.display = 'none';
+                    altBio.style.display = 'block';
+                }
+            }
+            
+            // Add transformation effect
+            staffCard.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                staffCard.style.transform = 'scale(1)';
+            }, 200);
+        });
+    });
+    
+    // Add hover effects to staff cards
+    const staffCards = document.querySelectorAll('.staff-card');
+    staffCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px)';
+            this.style.boxShadow = '0 15px 40px rgba(255, 215, 0, 0.3)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.3)';
+        });
+    });
+});
+</script>
+
+<style>
+.staff-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.staff-image-container {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.staff-image, .staff-image-alt {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid var(--accent-color);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.staff-image-alt {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+}
+
+.staff-placeholder {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 215, 0, 0.1);
+    margin: 0 auto;
+    color: var(--accent-color);
+}
+
+.staff-name {
+    color: var(--accent-color);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.staff-character {
+    color: var(--link-color);
+    font-style: italic;
+    margin-bottom: 0.5rem;
+}
+
+.staff-role {
+    color: var(--text-color);
+    font-weight: 500;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+}
+
+.staff-bio p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.toggle-alt {
+    background: transparent;
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    transition: all 0.3s ease;
+}
+
+.toggle-alt:hover {
+    background: var(--accent-color);
+    color: var(--background-color);
+    transform: translateY(-2px);
+}
+
+.social-links {
+    border-top: 1px solid rgba(255, 215, 0, 0.2);
+    padding-top: 1rem;
+}
+
+.social-link {
+    color: var(--link-color);
+    transition: all 0.3s ease;
+}
+
+.social-link:hover {
+    color: var(--accent-color);
+    transform: translateY(-2px);
+}
+
+.btn-outline-accent {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.btn-outline-accent:hover {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--background-color);
+}
+</style>
+{% endblock %}
